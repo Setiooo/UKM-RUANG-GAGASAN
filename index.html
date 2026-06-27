@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mind Map  Ruang Gagasan</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0E1117;
+    --surface:   #161B26;
+    --border:    #252D3D;
+    --text:      #E8EBF0;
+    --muted:     #6B7894;
+    --accent:    #4F7FFF;
+
+    --c1: #4F7FFF; /* Organisasi - biru */
+    --c2: #2EC4A0; /* Roadmap - hijau */
+    --c3: #F5A623; /* Budaya - oranye */
+    --c4: #E05C7A; /* Risiko/Kritik - merah */
+    --c5: #A67FFF; /* Regenerasi - ungu */
+    --c6: #36C9D0; /* SWOT - cyan */
+    --c7: #E8C84F; /* Program Inti - kuning emas */
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 28px 32px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .logo-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    color: var(--text);
+  }
+  header span {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: auto;
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    padding: 14px 32px;
+    border-bottom: 1px solid var(--border);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .2s;
+  }
+  .legend-item:hover { color: var(--text); }
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── CANVAS WRAPPER ── */
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    overflow: auto;
+    padding: 40px 24px 60px;
+  }
+
+  svg#mindmap {
+    display: block;
+    margin: 0 auto;
+    overflow: visible;
+  }
+
+  /* ── NODES ── */
+  .node-group { cursor: pointer; }
+  .node-rect {
+    rx: 10px;
+    transition: filter .2s;
+  }
+  .node-group:hover .node-rect {
+    filter: brightness(1.2);
+  }
+  .node-label {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 600;
+    fill: #fff;
+    dominant-baseline: middle;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+  .node-sub {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 400;
+    fill: rgba(255,255,255,.65);
+    dominant-baseline: middle;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+
+  /* ── DETAIL PANEL ── */
+  #detail-panel {
+    position: fixed;
+    top: 0; right: -420px;
+    width: 420px;
+    height: 100vh;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    padding: 32px 28px;
+    overflow-y: auto;
+    transition: right .35s cubic-bezier(.4,0,.2,1);
+    z-index: 100;
+  }
+  #detail-panel.open { right: 0; }
+
+  .panel-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .panel-title {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 18px;
+  }
+  .panel-close {
+    position: absolute;
+    top: 20px; right: 20px;
+    background: var(--border);
+    border: none;
+    color: var(--muted);
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .2s, color .2s;
+  }
+  .panel-close:hover { background: var(--accent); color: #fff; }
+
+  .panel-section {
+    margin-bottom: 20px;
+  }
+  .panel-section h3 {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .panel-section ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .panel-section ul li {
+    font-size: 13.5px;
+    color: var(--text);
+    line-height: 1.5;
+    padding-left: 14px;
+    position: relative;
+  }
+  .panel-section ul li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .panel-section p {
+    font-size: 13.5px;
+    color: var(--text);
+    line-height: 1.65;
+  }
+  .warn-box {
+    background: rgba(224,92,122,.12);
+    border: 1px solid rgba(224,92,122,.3);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #F4A0B4;
+    line-height: 1.55;
+    margin-top: 12px;
+  }
+  .info-box {
+    background: rgba(79,127,255,.1);
+    border: 1px solid rgba(79,127,255,.3);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #A0B8FF;
+    line-height: 1.55;
+    margin-top: 12px;
+  }
+
+  .tag-pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 2px 3px 2px 0;
+  }
+
+  /* overlay */
+  #overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.4);
+    z-index: 99;
+  }
+  #overlay.show { display: block; }
+
+  /* mobile hint */
+  .hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 0 0 8px;
+    letter-spacing: .04em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-dot"></div>
+  <h1>RUANG GAGASAN  Mind Map Analisis Organisasi</h1>
+  <span>26 Juni 2026</span>
+</header>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--c1)"></div>Struktur Organisasi</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--c2)"></div>Roadmap</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--c3)"></div>Budaya Organisasi</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--c6)"></div>SWOT</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--c5)"></div>Regenerasi</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--c4)"></div>Risiko &amp; Kritik</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--c7)"></div>Program Inti</div>
+</div>
+
+<p class="hint" style="margin-top:14px">Klik node untuk melihat detail</p>
+
+<div class="canvas-wrap">
+<svg id="mindmap" width="1300" height="980" viewBox="0 0 1300 980"></svg>
+</div>
+
+<div id="overlay"></div>
+<div id="detail-panel">
+  <button class="panel-close" id="panel-close">✕</button>
+  <div id="panel-content"></div>
+</div>
+
+<script>
+const CX = 600, CY = 440;
+
+const NODES = [
+  // ── CENTER ──
+  {
+    id: 'center',
+    label: 'RUANG', label2: 'GAGASAN',
+    x: CX, y: CY,
+    w: 140, h: 64,
+    color: '#4F7FFF',
+    glow: true,
+    fontSize: 15,
+    detail: {
+      tag: 'Komunitas', tagColor: '#4F7FFF',
+      title: 'Ruang Gagasan',
+      sections: [
+        { heading: 'Visi', text: 'Menjadi wadah dan ruang bertumbuh untuk membentuk mahasiswa yang bernalar kritis, berjiwa inovatif, progresif, adaptif, dan berprestasi.' },
+        { heading: 'Misi Utama', items: ['Membangun lingkungan organisasi yang sehat dan solid', 'Membentuk budaya intelektual kritis berbasis riset', 'Menumbuhkan semangat 3B: Belajar, Berpikir, Berkarya', 'Menjalin kolaborasi untuk membuka peluang prestasi nasional dan internasional'] },
+        { heading: 'Semangat Utama', items: ['Belajar, Berpikir, Berkarya (3B)', '"Sumber ketakutan adalah ketidaktahuan"', 'Ruang terbuka untuk siapa saja yang ingin berkembang'] },
+        { heading: 'Status Saat Ini', items: ['Belum resmi menjadi UKM', 'Pertemuan pertama: 26 Juni 2026', 'Fase: Early Game'] },
+      ],
+      info: 'Klik node di sekitarnya untuk membuka detail setiap dimensi analisis.'
+    }
+  },
+
+  // ── BRANCH 1: STRUKTUR ORGANISASI (kiri atas) ──
+  {
+    id: 'org',
+    label: 'STRUKTUR', label2: 'ORGANISASI',
+    x: 220, y: 180,
+    w: 148, h: 54,
+    color: '#4F7FFF',
+    detail: {
+      tag: 'Organisasi', tagColor: '#4F7FFF',
+      title: 'Struktur Organisasi',
+      sections: [
+        { heading: 'Model Rekomendasi', text: 'Flat Hierarchy dengan 3 Simpul Koordinasi. Bukan "Ketua"  gunakan "Koordinator" agar sesuai filosofi komunitas belajar.' },
+        { heading: 'Tiga Simpul', items: ['Koordinator Utama  penjaga visi & pengambil keputusan', 'Konten & Media  dokumentasi, medsos, branding', 'Program & Riset  acara, diskusi, output tulisan', 'Relasi & Rekrutmen  komunikasi, administrasi, anggota baru'] },
+        { heading: 'Peran Eksternal', items: ['Dosen Pembina  pengarah riset dan lomba (lihat node tersendiri)', 'Komunitas mitra  relasi yang dibangun mulai Middle Game'] },
+        { heading: 'Catatan', text: 'Kepanitiaan acara perdana bersifat sementara. Detail dapat dilihat di node Early Game.' },
+      ],
+      warn: '⚠ Setio merangkap dua posisi (Sie Acara + Media). Risiko single point of failure  perlu backup segera.'
+    }
+  },
+  {
+    id: 'koordinator',
+    label: 'Koordinator', label2: 'Utama',
+    x: 90, y: 105,
+    w: 120, h: 46,
+    color: '#3D6FEE',
+    detail: {
+      tag: 'Posisi', tagColor: '#4F7FFF',
+      title: 'Koordinator Utama',
+      sections: [
+        { heading: 'Fungsi Utama', items: ['Memimpin & memfasilitasi setiap pertemuan', 'Mengambil keputusan saat terjadi kebuntuan', 'Menjaga konsistensi visi dan kultur', 'Representasi ke pihak luar (dosen, dekanat)'] },
+        { heading: 'Catatan Kritis', text: 'Posisi ini BELUM ditunjuk dalam notulen. Ini gap terbesar yang harus diputuskan sebelum acara perdana.' },
+        { heading: 'Langkah Konkret', items: ['Usulkan nama kandidat dalam grup koordinasi', 'Sepakati bersama sebelum acara perdana berlangsung', 'Tidak perlu pemilihan formal  cukup konsensus anggota inti saat ini', 'Evaluasi setelah 1 semester dan lakukan rotasi jika diperlukan'] },
+      ],
+      warn: '⚠ Tanpa Koordinator yang ditunjuk, seluruh struktur tidak punya titik otoritas. Keputusan ini tidak bisa ditunda.'
+    }
+  },
+  {
+    id: 'konten',
+    label: 'Konten &', label2: 'Media',
+    x: 88, y: 230,
+    w: 112, h: 46,
+    color: '#3D6FEE',
+    detail: {
+      tag: 'Simpul', tagColor: '#4F7FFF',
+      title: 'Simpul Konten & Media',
+      sections: [
+        { heading: 'Personil (saat ini)', items: ['Dino', 'Setio (merangkap  perlu backup segera)'] },
+        { heading: 'Job Desk', items: ['Dokumentasi kegiatan (video, foto, tulisan)', 'Mengelola media sosial', 'Memilih & mempublikasikan konten terbaik', 'Membangun narasi visual Ruang Gagasan'] },
+        { heading: 'Output yang Diharapkan', items: ['Minimal 1 konten media sosial per pertemuan', 'Minimal 1 video terbaik dipublikasikan per bulan', 'Arsip dokumentasi setiap kegiatan tersimpan rapi'] },
+      ]
+    }
+  },
+  {
+    id: 'program',
+    label: 'Program &', label2: 'Riset',
+    x: 190, y: 285,
+    w: 112, h: 46,
+    color: '#3D6FEE',
+    detail: {
+      tag: 'Simpul', tagColor: '#4F7FFF',
+      title: 'Simpul Program & Riset',
+      sections: [
+        { heading: 'Personil (saat ini)', items: ['Setio', 'Rhany', 'Kaila', 'Tegar (Moderator)'] },
+        { heading: 'Job Desk', items: ['Merancang rundown setiap pertemuan', 'Menyiapkan materi & topik diskusi', 'Memfasilitasi sesi gagasan', 'Mengarahkan output diskusi menjadi tulisan terstruktur', 'Koordinasi dengan dosen pembina (kelak)'] },
+        { heading: 'Output yang Diharapkan', items: ['1 rundown tertulis per pertemuan', '1 tulisan terstruktur per sesi gagasan (kasar sekalipun)', 'Catatan perkembangan topik dari pertemuan ke pertemuan'] },
+      ]
+    }
+  },
+
+  // ── BRANCH 2: ROADMAP (kanan atas) ──
+  {
+    id: 'roadmap',
+    label: 'ROADMAP', label2: '3 FASE',
+    x: 980, y: 180,
+    w: 148, h: 54,
+    color: '#2EC4A0',
+    detail: {
+      tag: 'Roadmap', tagColor: '#2EC4A0',
+      title: 'Roadmap Pengembangan',
+      sections: [
+        { heading: 'Kerangka', text: 'Berdasarkan konsep Early Game → Middle Game → Long Game yang disepakati dalam notulen.' },
+        { heading: 'Target Akhir', text: 'Transformasi dari komunitas informal menjadi UKM Penalaran yang diakui resmi oleh kampus.' },
+      ],
+      info: 'Klik node Early, Middle, atau Long Game untuk detail tiap fase.'
+    }
+  },
+  {
+    id: 'early',
+    label: 'Early Game', label2: 'Bln 1–3',
+    x: 1095, y: 108,
+    w: 120, h: 46,
+    color: '#25A98A',
+    detail: {
+      tag: 'Fase 1', tagColor: '#2EC4A0',
+      title: 'Early Game  Bulan 1 hingga 3',
+      sections: [
+        { heading: 'Tujuan', text: 'Membuktikan bahwa Ruang Gagasan bisa berjalan dan menghasilkan sesuatu yang nyata.' },
+        { heading: 'Agenda', items: ['Kegiatan mingguan dengan format yang disepakati', 'Bangun media sosial dari konten kegiatan nyata', 'Identifikasi 5–8 anggota inti yang konsisten hadir', 'Konfirmasi dosen pembina', 'Tunjuk Koordinator secara resmi sebelum acara perdana'] },
+        { heading: 'Kepanitiaan Acara Perdana', items: ['Sie Acara: Setio, Rhany, Kaila', 'CP: Avila', 'Sekretaris: Eliza', 'Moderator: Tegar', 'Media: Dino, Setio'] },
+        { heading: 'Output', items: ['Draft tulisan kasar dari setiap sesi gagasan', '1 konten media sosial per pertemuan', 'Notulen setiap rapat tersimpan'] },
+        { heading: 'Indikator Berhasil', items: ['3 pertemuan selesai dengan peserta yang konsisten', 'Minimal 1 tulisan dipublikasikan di media sosial', 'Koordinator sudah ditunjuk dan berjalan'] },
+      ]
+    }
+  },
+  {
+    id: 'middle',
+    label: 'Middle Game', label2: 'Bln 4–8',
+    x: 1108, y: 222,
+    w: 128, h: 46,
+    color: '#25A98A',
+    detail: {
+      tag: 'Fase 2', tagColor: '#2EC4A0',
+      title: 'Middle Game  Bulan 4 hingga 8',
+      sections: [
+        { heading: 'Tujuan', text: 'Membangun reputasi internal dan mulai memperluas jangkauan ke mahasiswa umum.' },
+        { heading: 'Agenda', items: ['Buka kegiatan ke mahasiswa umum (seleksi ringan: komitmen hadir)', 'Ikuti minimal 1 perlombaan KTI', 'Mulai susun portofolio kolektif anggota', 'Bangun relasi dengan komunitas/UKM lain di kampus', 'Rancang dan jalankan sistem kaderisasi pertama'] },
+        { heading: 'Output', items: ['Minimal 1 karya tulis lengkap yang dikompetisikan', 'Portofolio kolektif anggota inti (minimal 3 tulisan per orang)', 'MoU informal atau dokumentasi kolaborasi dengan 1 komunitas lain'] },
+        { heading: 'Indikator Berhasil', items: ['Ada anggota yang ikut lomba (ikut = standar minimum, menang = bonus)', 'Anggota inti bertambah minimal 3 orang baru yang konsisten', 'Sistem kaderisasi sudah berjalan minimal 1 siklus', 'Ada minimal 1 relasi formal dengan komunitas atau UKM lain'] },
+      ]
+    }
+  },
+  {
+    id: 'long',
+    label: 'Long Game', label2: 'Bln 9–18',
+    x: 1095, y: 336,
+    w: 120, h: 46,
+    color: '#25A98A',
+    detail: {
+      tag: 'Fase 3', tagColor: '#2EC4A0',
+      title: 'Long Game  Bulan 9 hingga 18',
+      sections: [
+        { heading: 'Tujuan', text: 'Transformasi dari komunitas ke UKM resmi yang berdiri mandiri.' },
+        { heading: 'Agenda', items: ['Susun dokumen legal (AD/ART, struktur resmi)', 'Ajukan pengakuan resmi ke pihak kampus', 'Rekam jejak kegiatan & prestasi terdokumentasi', 'Jalankan regenerasi kepemimpinan pertama', 'Bangun ekosistem alumni yang terhubung aktif'] },
+        { heading: 'Output', items: ['Dokumen AD/ART final yang disahkan', 'Proposal pengajuan UKM ke dekanat/rektorat', 'Rekam jejak minimal 12 bulan kegiatan terdokumentasi', 'Generasi kedua yang sudah berjalan mandiri minimal 1 semester'] },
+        { heading: 'Indikator Berhasil', items: ['Pengakuan resmi dari kampus sebagai UKM', 'Generasi kedua mampu memimpin tanpa bergantung pada pendiri'] },
+      ]
+    }
+  },
+
+  // ── BRANCH 3: BUDAYA (atas tengah) ──
+  {
+    id: 'culture',
+    label: 'BUDAYA', label2: 'ORGANISASI',
+    x: 490, y: 75,
+    w: 148, h: 54,
+    color: '#F5A623',
+    detail: {
+      tag: 'Kultur', tagColor: '#F5A623',
+      title: 'Budaya Organisasi',
+      sections: [
+        { heading: 'Mengapa Penting', text: 'Budaya  bukan struktur  adalah yang paling bertahan. Jika nilai ini terinternalisasi oleh generasi kedua, organisasi hidup meski pendiri pergi.' },
+        { heading: '6 Nilai Inti', items: ['Output atas obrolan', 'Belajar atas jabatan', 'Keberanian berpendapat sebelum kebenaran mutlak', 'Dokumentasi sebagai standar, bukan pilihan', 'Kritik diarahkan ke ide, bukan ke individu', 'Konsistensi lebih penting dari motivasi'] },
+      ]
+    }
+  },
+  {
+    id: 'output',
+    label: 'Output', label2: 'atas Obrolan',
+    x: 370, y: 35,
+    w: 126, h: 44,
+    color: '#D48A10',
+    detail: {
+      tag: 'Nilai 1', tagColor: '#F5A623',
+      title: 'Output atas Obrolan',
+      sections: [
+        { heading: 'Prinsip', text: 'Setiap diskusi harus menghasilkan sesuatu yang tertulis, terdokumentasi, atau dipublikasikan. Diskusi tanpa output adalah percakapan biasa.' },
+        { heading: 'Implementasi', items: ['Setiap pertemuan wajib menghasilkan 1 tulisan (kasar sekalipun)', 'Notulen wajib dibuat di setiap rapat', 'Gagasan dipetakan ke papan tulis kemudian diarahkan jadi tulisan terstruktur'] },
+        { heading: 'Ukuran Keberhasilan', items: ['Setiap peserta pulang dengan minimal 1 paragraf hasil pikiran sendiri', 'Tidak ada pertemuan yang berakhir hanya dengan "diskusi seru"'] },
+      ]
+    }
+  },
+  {
+    id: 'belajar',
+    label: 'Belajar', label2: 'atas Jabatan',
+    x: 610, y: 35,
+    w: 126, h: 44,
+    color: '#D48A10',
+    detail: {
+      tag: 'Nilai 2', tagColor: '#F5A623',
+      title: 'Belajar atas Jabatan',
+      sections: [
+        { heading: 'Prinsip', text: 'Komunitas ini tidak berbicara tentang siapa yang punya posisi tertinggi, tetapi siapa yang bisa berbagi ilmu.' },
+        { heading: 'Implementasi', items: ['Format berbagi ilmu mingguan berlaku untuk semua  termasuk pendiri', 'Siapapun bisa memimpin sesi jika menguasai topik', 'Tidak ada "hierarki bicara"  semua pendapat diperlakukan setara'] },
+        { heading: 'Risiko', text: 'Nilai ini harus dijaga aktif saat organisasi berkembang menjadi UKM  birokrasi formal bisa menggeser semangat belajar.' },
+      ]
+    }
+  },
+
+  // ── BRANCH 4: SWOT (bawah tengah) ──
+  {
+    id: 'swot',
+    label: 'SWOT', label2: 'ANALYSIS',
+    x: 490, y: 780,
+    w: 148, h: 54,
+    color: '#36C9D0',
+    detail: {
+      tag: 'SWOT', tagColor: '#36C9D0',
+      title: 'Analisis SWOT',
+      sections: [
+        { heading: 'Ringkasan', text: 'Ruang Gagasan memiliki fondasi nilai yang kuat namun rentan pada eksekusi dan konsistensi tiga bulan pertama.' },
+        { heading: 'Cara Membaca SWOT Ini', text: 'SWOT di sini berfungsi sebagai warning system aktif, bukan analisis akademik. Setiap kelemahan sudah disertai rekomendasi mitigasi di node turunannya.' },
+        { heading: 'Prioritas Tindakan', items: ['Kelemahan yang bisa membunuh komunitas sebelum bulan ke-3 harus diatasi duluan', 'Kekuatan harus dieksploitasi sejak Early Game untuk membangun momentum', 'Peluang baru bisa dikejar setelah fondasi Early Game solid'] },
+      ]
+    }
+  },
+  {
+    id: 'strength',
+    label: 'Kekuatan', label2: '& Peluang',
+    x: 355, y: 828,
+    w: 130, h: 46,
+    color: '#28AAB0',
+    detail: {
+      tag: 'S + O', tagColor: '#36C9D0',
+      title: 'Kekuatan & Peluang',
+      sections: [
+        { heading: 'Kekuatan', items: ['Visi-misi dirumuskan sejak pertemuan pertama (tidak lazim)', 'Format kegiatan: hambatan masuk rendah, nilai tinggi', 'Kesadaran branding sejak awal'] },
+        { heading: 'Peluang', items: ['Tidak banyak komunitas penalaran/kepenulisan di kampus', 'Konten video berpotensi viral jika eksekusi baik', 'Satu prestasi lomba = reputasi bertumbuh pesat'] },
+      ]
+    }
+  },
+  {
+    id: 'weakness',
+    label: 'Kelemahan', label2: '& Risiko',
+    x: 625, y: 828,
+    w: 130, h: 46,
+    color: '#28AAB0',
+    detail: {
+      tag: 'W + T', tagColor: '#36C9D0',
+      title: 'Kelemahan & Risiko',
+      sections: [
+        { heading: 'Kelemahan', items: ['Koordinator belum ditetapkan  putuskan sebelum acara perdana', 'Setio merangkap dua fungsi kritis  siapkan backup segera', 'Dosen pembina masih wacana  dekati dan konfirmasi bulan ini', 'Tidak ada kriteria anggota inti  tetapkan 1-2 kriteria sederhana'] },
+        { heading: 'Risiko & Mitigasi', items: ['Semangat tinggi awal lalu peserta berkurang  mitigasi: buat output nyata sejak pertemuan pertama agar ada alasan untuk kembali', 'Kegiatan pertama tanpa output nyata  mitigasi: pastikan setiap peserta pulang dengan 1 tulisan kasar', 'Tanpa dosen pembina aktif, stagnan di level wacana  mitigasi: dekati dosen sebelum Middle Game, jangan tunggu UKM resmi', 'Risiko baru: anggota aktif lulus serentak  mitigasi: mulai shadow system sejak bulan ke-3'] },
+      ],
+      warn: '⚠ Tiga risiko ini bisa muncul sebelum bulan ketiga. Antisipasi sekarang, bukan nanti.'
+    }
+  },
+
+  // ── BRANCH 5: REGENERASI (kiri bawah) ──
+  {
+    id: 'regen',
+    label: 'SISTEM', label2: 'REGENERASI',
+    x: 220, y: 680,
+    w: 148, h: 54,
+    color: '#A67FFF',
+    detail: {
+      tag: 'Regenerasi', tagColor: '#A67FFF',
+      title: 'Sistem Regenerasi',
+      sections: [
+        { heading: 'Mengapa Kritis', text: 'Komunitas dengan semangat tinggi sangat rentan founder dependency  organisasi mati ketika pendirinya lulus atau tidak aktif.' },
+        { heading: '4 Mekanisme', items: ['Sistem Bayangan: setiap posisi punya 1 orang yang dilatih paralel (mulai bulan ke-3)', 'Rotasi Kepemimpinan: Koordinator dirotasi tiap 1 semester via konsensus', 'Dokumentasi Knowledge: semua keputusan, output, dan pelajaran dicatat dan diarsipkan', 'Budaya sebagai Warisan: yang diteruskan adalah nilai, bukan nama pendiri'] },
+      ]
+    }
+  },
+  {
+    id: 'shadow',
+    label: 'Sistem', label2: 'Bayangan',
+    x: 92, y: 620,
+    w: 118, h: 46,
+    color: '#8A65E0',
+    detail: {
+      tag: 'Mekanisme 1', tagColor: '#A67FFF',
+      title: 'Sistem Bayangan (Shadow System)',
+      sections: [
+        { heading: 'Konsep', text: 'Sejak bulan ketiga, setiap anggota inti harus memiliki "bayangan"  satu orang yang dilatih mengerjakan fungsi yang sama.' },
+        { heading: 'Cara Kerja', items: ['Bukan kaderisasi formal  cukup pendampingan organik dalam setiap kegiatan', 'Bayangan ikut dalam seluruh proses, bukan hanya hadir sebagai penonton', 'Setelah 1 semester, bayangan siap mengambil alih jika diperlukan'] },
+        { heading: 'Prioritas Pertama', text: 'Posisi Setio (Sie Acara + Media)  karena merangkap dua fungsi, bayangan harus disiapkan paling awal.' },
+        { heading: 'Tanda Berhasil', items: ['Bayangan bisa memimpin satu sesi secara mandiri', 'Tidak ada kepanikan jika 1 anggota inti berhalangan hadir'] },
+      ]
+    }
+  },
+  {
+    id: 'rotasi',
+    label: 'Rotasi', label2: 'Kepemimpinan',
+    x: 92, y: 740,
+    w: 128, h: 46,
+    color: '#8A65E0',
+    detail: {
+      tag: 'Mekanisme 2', tagColor: '#A67FFF',
+      title: 'Rotasi Kepemimpinan',
+      sections: [
+        { heading: 'Mekanisme', text: 'Koordinator dirotasi setelah satu semester, dengan mekanisme yang disepakati bersama  bukan ditunjuk sepihak.' },
+        { heading: 'Cara Kerja', items: ['Evaluasi kinerja Koordinator di akhir semester bersama anggota inti', 'Kandidat pengganti diusulkan dari bayangan yang sudah berjalan', 'Transisi dilakukan bertahap  bukan serah terima tiba-tiba', 'Koordinator lama tetap aktif sebagai advisor selama 1 bulan pertama'] },
+        { heading: 'Tujuan', items: ['Mencegah ketergantungan pada satu orang', 'Memberi pengalaman kepemimpinan ke lebih banyak anggota', 'Menjaga semangat kolektif tetap hidup lintas generasi'] },
+      ]
+    }
+  },
+
+  // ── BRANCH 6: RISIKO & KRITIK (kanan bawah) ──
+  {
+    id: 'kritik',
+    label: 'RISIKO &', label2: 'KRITIK',
+    x: 980, y: 680,
+    w: 148, h: 54,
+    color: '#E05C7A',
+    detail: {
+      tag: 'Kritik', tagColor: '#E05C7A',
+      title: 'Risiko & Kritik Objektif',
+      sections: [
+        { heading: 'Catatan', text: 'Kritik berikut tidak mengubah isi notulen, melainkan menandai potensi masalah dari keputusan yang sudah ada.' },
+      ]
+    }
+  },
+  {
+    id: 'kritik1',
+    label: 'Format', label2: 'Terbuka',
+    x: 1090, y: 605,
+    w: 118, h: 46,
+    color: '#C04060',
+    detail: {
+      tag: 'Risiko 1', tagColor: '#E05C7A',
+      title: 'Format "Topik Bebas" Tanpa Kurator',
+      sections: [
+        { heading: 'Sumber', text: 'Poin 3 Notulen  Setiap peserta bebas memilih topik apa pun.' },
+        { heading: 'Risiko', text: 'Tanpa kurator yang menilai relevansi topik, pertemuan bisa berisi presentasi yang tidak saling terhubung dan tidak membangun keahlian kolektif.' },
+        { heading: 'Rekomendasi', text: 'Berikan "jalur topik" mingguan  boleh bebas, tapi ada satu tema besar yang jadi benang merahnya.' },
+      ]
+    }
+  },
+  {
+    id: 'kritik2',
+    label: 'Batas Anggota', label2: 'Inti',
+    x: 1090, y: 720,
+    w: 118, h: 46,
+    color: '#C04060',
+    detail: {
+      tag: 'Risiko 2', tagColor: '#E05C7A',
+      title: 'Tidak Ada Kriteria Anggota Inti',
+      sections: [
+        { heading: 'Sumber', text: 'Poin 7 Notulen  Rekrutmen "datang dan pergi" fase awal.' },
+        { heading: 'Risiko', text: 'Tidak ada kriteria kapan seseorang berpindah dari "peserta lepas" menjadi "anggota inti". Akan sulit mengonsolidasikan siapa yang benar-benar berkomitmen.' },
+        { heading: 'Rekomendasi', text: 'Tetapkan 1–2 kriteria sederhana: hadir minimal 3 pertemuan berturut-turut, atau menghasilkan 1 tulisan yang selesai.' },
+      ]
+    }
+  },
+  {
+    id: 'kritik3',
+    label: '"Bawa', label2: 'Temanmu"',
+    x: 1090, y: 832,
+    w: 118, h: 46,
+    color: '#C04060',
+    detail: {
+      tag: 'Risiko 3', tagColor: '#E05C7A',
+      title: 'Risiko Tema "Bawa Temanmu"',
+      sections: [
+        { heading: 'Sumber', text: 'Poin 9 Notulen  Tema acara perdana.' },
+        { heading: 'Risiko', text: 'Jika peserta yang diajak tidak merasa cocok atau gagal memahami tujuan, mereka membawa persepsi negatif yang menyebar. Branding melalui orang yang hadir pertama kali sangat menentukan.' },
+        { heading: 'Rekomendasi', text: 'Pastikan ada "intro singkat" di awal acara yang menjelaskan dengan jelas apa Ruang Gagasan  bukan asumsi semua yang datang sudah tahu.' },
+      ]
+    }
+  },
+
+  // ── BRANCH 7: PROGRAM INTI (tengah kanan) ──
+  {
+    id: 'program_inti',
+    label: 'PROGRAM', label2: 'INTI',
+    x: 800, y: 440,
+    w: 138, h: 54,
+    color: '#C9A830',
+    detail: {
+      tag: 'Program', tagColor: '#C9A830',
+      title: 'Program Inti Ruang Gagasan',
+      sections: [
+        { heading: 'Fungsi Node Ini', text: 'Menjawab pertanyaan paling dasar: apa yang dilakukan setiap pertemuan? Node ini adalah jembatan antara visi (apa yang ingin dibangun) dan roadmap (bagaimana mencapainya).' },
+        { heading: '5 Aktivitas Utama', items: ['Presentasi & Public Speaking  berbagi ilmu mingguan', 'Diskusi & Brainstorming  sesi gagasan kolektif', 'Kepenulisan  esai, KTI, proposal terstruktur', 'Kompetisi  persiapan dan keikutsertaan lomba', 'Publikasi  konten medsos dan output yang disebarkan'] },
+        { heading: 'Prinsip Dasar', text: 'Setiap aktivitas harus menghasilkan output yang bisa dikembangkan pada pertemuan berikutnya. Tidak ada aktivitas yang berdiri sendiri tanpa sambungan.' },
+      ],
+      info: 'Klik node turunan untuk melihat detail setiap program.'
+    }
+  },
+  {
+    id: 'prog_presentasi',
+    label: 'Presentasi &', label2: 'Public Speaking',
+    x: 930, y: 390,
+    w: 140, h: 46,
+    color: '#A88A20',
+    detail: {
+      tag: 'Program 1', tagColor: '#C9A830',
+      title: 'Presentasi & Public Speaking',
+      sections: [
+        { heading: 'Sumber', text: 'Poin 3 Notulen: setiap peserta mempelajari topik selama 1 minggu lalu mempresentasikannya pada pertemuan berikutnya.' },
+        { heading: 'Format', items: ['Setiap peserta mendapat 5–10 menit untuk menyampaikan ilmu yang dipelajari', 'Topik bebas: politik, kesehatan, teknologi, AI, sosial, dll.', 'Sesi tanya jawab singkat setelah setiap presentasi', 'Video terbaik didokumentasikan untuk konten media sosial'] },
+        { heading: 'Tujuan', items: ['Membentuk budaya belajar mandiri', 'Melatih kemampuan public speaking', 'Menambah wawasan kolektif seluruh peserta', 'Validasi kemampuan diri di hadapan rekan sebaya'] },
+      ]
+    }
+  },
+  {
+    id: 'prog_diskusi',
+    label: 'Diskusi &', label2: 'Brainstorming',
+    x: 950, y: 460,
+    w: 140, h: 46,
+    color: '#A88A20',
+    detail: {
+      tag: 'Program 2', tagColor: '#C9A830',
+      title: 'Diskusi & Brainstorming',
+      sections: [
+        { heading: 'Sumber', text: 'Poin 2 & 9 Notulen: sesi gagasan di mana peserta menyampaikan permasalahan dan solusi, lalu didiskusikan bersama.' },
+        { heading: 'Format', items: ['Setiap peserta membawa 1 gagasan (dari bacaan, riset, pengalaman, podcast)', 'Disampaikan bergantian  masalah + solusi yang ditawarkan', 'Didiskusikan bersama untuk diluruskan dan dikembangkan', 'Papan tulis digunakan sebagai media pemetaan gagasan'] },
+        { heading: 'Output', items: ['Peta gagasan yang terdokumentasi', 'Daftar gagasan yang berpotensi dikembangkan menjadi tulisan ilmiah'] },
+      ]
+    }
+  },
+  {
+    id: 'prog_kepenulisan',
+    label: 'Kepenulisan', label2: '& Riset',
+    x: 940, y: 530,
+    w: 130, h: 46,
+    color: '#A88A20',
+    detail: {
+      tag: 'Program 3', tagColor: '#C9A830',
+      title: 'Kepenulisan & Riset',
+      sections: [
+        { heading: 'Sumber', text: 'Poin 1 & 2 Notulen: fokus utama awal adalah membangun pondasi kemampuan menulis sebagai bekal untuk lomba, proposal, dan KTI.' },
+        { heading: 'Materi yang Dipelajari', items: ['Struktur penulisan esai dan KTI', 'Cara menyusun latar belakang (piramida terbalik)', 'Menyusun proposal yang kuat', 'Mengembangkan ide abstrak menjadi tulisan terstruktur', 'Penerapan ke cerpen, esai, atau karya tulis ilmiah'] },
+        { heading: 'Output', items: ['Draft tulisan dari setiap sesi', 'Karya tulis lengkap siap kompetisi (mulai Middle Game)'] },
+      ]
+    }
+  },
+  {
+    id: 'prog_kompetisi',
+    label: 'Kompetisi', label2: '& Lomba',
+    x: 910, y: 600,
+    w: 130, h: 46,
+    color: '#A88A20',
+    detail: {
+      tag: 'Program 4', tagColor: '#C9A830',
+      title: 'Kompetisi & Lomba',
+      sections: [
+        { heading: 'Tujuan', text: 'Menambah portofolio mahasiswa dan mengenalkan Ruang Gagasan ke kancah kampus hingga nasional.' },
+        { heading: 'Jenis Lomba yang Dituju', items: ['Lomba Karya Tulis Ilmiah (LKTI)', 'Esai ilmiah tingkat kampus dan nasional', 'PKM (Program Kreativitas Mahasiswa)', 'Olimpiade penalaran dan debat akademik'] },
+        { heading: 'Kapan Mulai', items: ['Early Game: identifikasi lomba yang akan diikuti', 'Middle Game: ikut minimal 1 lomba (ikut = standar minimum)', 'Long Game: target prestasi nasional'] },
+      ]
+    }
+  },
+  {
+    id: 'prog_publikasi',
+    label: 'Publikasi &', label2: 'Branding',
+    x: 870, y: 510,
+    w: 130, h: 46,
+    color: '#A88A20',
+    detail: {
+      tag: 'Program 5', tagColor: '#C9A830',
+      title: 'Publikasi & Branding',
+      sections: [
+        { heading: 'Sumber', text: 'Poin 3 & 6 Notulen: video terbaik dipublikasikan melalui media sosial sebagai bagian branding untuk menarik mahasiswa lain.' },
+        { heading: 'Format Konten', items: ['Video dokumentasi presentasi terbaik per pertemuan', 'Tulisan hasil diskusi yang dipoles untuk publik', 'Konten insight singkat dari topik yang dibahas', 'Notulen dan rekam jejak kegiatan sebagai bukti eksistensi'] },
+        { heading: 'Tujuan', items: ['Mengenalkan eksistensi Ruang Gagasan ke mahasiswa lain', 'Membangun reputasi sebelum rekrutmen terbuka', 'Mendokumentasikan perjalanan komunitas dari awal'] },
+      ]
+    }
+  },
+
+  // ── NODE BARU: DOSEN PEMBINA (child dari org) ──
+  {
+    id: 'dosen',
+    label: 'Dosen', label2: 'Pembina',
+    x: 200, y: 120,
+    w: 112, h: 46,
+    color: '#3D6FEE',
+    detail: {
+      tag: 'Peran Eksternal', tagColor: '#4F7FFF',
+      title: 'Dosen Pembina',
+      sections: [
+        { heading: 'Sumber', text: 'Poin 5 Notulen: diperlukan dosen pembina yang benar-benar memahami penelitian dan mampu mengarahkan mahasiswa berdasarkan kondisi lapangan, bukan hanya teori.' },
+        { heading: 'Status Saat Ini', text: 'Belum dikonfirmasi. Ini adalah celah yang harus diselesaikan sebelum fase Middle Game.' },
+        { heading: 'Kriteria Ideal', items: ['Memahami riset lapangan, bukan hanya teori akademik', 'Bersedia hadir atau memberi arahan secara aktif', 'Punya jejak membimbing mahasiswa di perlombaan atau publikasi', 'Contoh referensi dari notulen: pendekatan Bu Okta dalam kegiatan kopdes'] },
+        { heading: 'Langkah Konkret', items: ['Identifikasi 2–3 kandidat dosen pembina dari fakultas', 'Dekati secara personal  bawa konsep Ruang Gagasan yang sudah jelas', 'Tidak perlu menunggu UKM resmi untuk mulai pendekatan', 'Target: konfirmasi sebelum akhir bulan ke-2'] },
+      ],
+      warn: '⚠ Tanpa dosen pembina aktif, kegiatan riset dan persiapan lomba ilmiah akan stagnan di level diskusi.'
+    }
+  },
+
+  // ── NODE BARU: KRITIK IDE (child dari culture) ──
+  {
+    id: 'kritik_ide',
+    label: 'Kritik Ide,', label2: 'Bukan Orang',
+    x: 490, y: 160,
+    w: 130, h: 46,
+    color: '#D48A10',
+    detail: {
+      tag: 'Nilai 3', tagColor: '#F5A623',
+      title: 'Kritik Ide, Bukan Individu',
+      sections: [
+        { heading: 'Mengapa Nilai Ini Kritis', text: 'Format "Bawa Gagasanmu" mendorong semua peserta menyampaikan ide dan dikritisi bersama. Satu pengalaman dipermalukan di depan publik bisa membunuh keberanian seseorang selamanya.' },
+        { heading: 'Norma yang Harus Dijaga', items: ['Sanggahan selalu dimulai dengan mengakui poin yang valid dari ide sebelumnya', 'Kritik berfokus pada argumen, data, dan logika  bukan pada kepribadian atau latar belakang', 'Moderator wajib memotong jika diskusi mulai menyerang pribadi', 'Tidak ada ide yang "bodoh"  yang ada hanya ide yang belum dikembangkan'] },
+        { heading: 'Implementasi Praktis', items: ['Tetapkan norma ini secara eksplisit di awal setiap pertemuan', 'Moderator (Tegar) bertanggung jawab menjaga suasana ini', 'Buat framing: "kita mengkritisi gagasan, bukan penggagasnya"'] },
+      ]
+    }
+  },
+
+  // ── NODE BARU: KONSISTENSI (child dari culture) ──
+  {
+    id: 'konsistensi',
+    label: 'Konsistensi', label2: 'atas Motivasi',
+    x: 730, y: 160,
+    w: 136, h: 46,
+    color: '#D48A10',
+    detail: {
+      tag: 'Nilai 4', tagColor: '#F5A623',
+      title: 'Konsistensi atas Motivasi',
+      sections: [
+        { heading: 'Prinsip', text: 'Motivasi naik-turun adalah wajar. Yang membedakan komunitas yang bertahan dan yang bubar adalah apakah anggotanya tetap hadir dan menghasilkan output meski tidak sedang semangat.' },
+        { heading: 'Artinya dalam Praktik', items: ['Hadir di pertemuan meskipun topik minggu ini bukan bidang favorit', 'Menghasilkan 1 paragraf meskipun ide terasa mentah', 'Tidak menunggu "mood yang tepat" untuk mulai menulis', 'Komunitas yang aktif membangun momentum  momentum itulah yang menggantikan motivasi'] },
+        { heading: 'Peringatan', text: 'Komunitas yang berjalan hanya saat semua orang bersemangat tidak akan bertahan melewati bulan ketiga. Konsistensi adalah fondasi, bukan motivasi.' },
+      ]
+    }
+  },
+
+  // ── NODE BARU: DOKUMENTASI KNOWLEDGE (child dari regen) ──
+  {
+    id: 'dok_knowledge',
+    label: 'Dokumentasi', label2: 'Knowledge',
+    x: 92, y: 830,
+    w: 128, h: 46,
+    color: '#8A65E0',
+    detail: {
+      tag: 'Mekanisme 3', tagColor: '#A67FFF',
+      title: 'Dokumentasi Knowledge',
+      sections: [
+        { heading: 'Mengapa Dibutuhkan', text: 'Komunitas intelektual sangat bergantung pada pengetahuan terkodifikasi. Jika semua hanya ada di kepala pendiri, komunitas tidak bisa diwariskan.' },
+        { heading: 'Yang Harus Didokumentasikan', items: ['Notulen setiap pertemuan (sudah berjalan  pertahankan)', 'Arsip tulisan dan gagasan yang sudah dibahas', 'Keputusan-keputusan penting beserta alasannya', 'Panduan onboarding untuk anggota baru', 'Template rundown dan format kegiatan yang sudah terbukti berjalan'] },
+        { heading: 'Format Penyimpanan', items: ['Folder digital terpusat yang bisa diakses semua anggota inti', 'Bukan hanya di grup WhatsApp  pesan akan tenggelam', 'Google Drive atau Notion sebagai kandidat platform'] },
+        { heading: 'Pengelola', text: 'Simpul Relasi & Rekrutmen (Avila, Eliza) bertanggung jawab atas arsip ini sebagai bagian dari fungsi administrasi.' },
+      ]
+    }
+  },
+];
+
+// ── EDGES ──
+const EDGES = [
+  // Center ke branch utama
+  { from: 'center', to: 'org' },
+  { from: 'center', to: 'roadmap' },
+  { from: 'center', to: 'culture' },
+  { from: 'center', to: 'swot' },
+  { from: 'center', to: 'regen' },
+  { from: 'center', to: 'kritik' },
+  // Org children
+  { from: 'org', to: 'koordinator' },
+  { from: 'org', to: 'konten' },
+  { from: 'org', to: 'program' },
+  // Roadmap children
+  { from: 'roadmap', to: 'early' },
+  { from: 'roadmap', to: 'middle' },
+  { from: 'roadmap', to: 'long' },
+  // Culture children
+  { from: 'culture', to: 'output' },
+  { from: 'culture', to: 'belajar' },
+  // SWOT children
+  { from: 'swot', to: 'strength' },
+  { from: 'swot', to: 'weakness' },
+  // Regen children
+  { from: 'regen', to: 'shadow' },
+  { from: 'regen', to: 'rotasi' },
+  // Kritik children
+  { from: 'kritik', to: 'kritik1' },
+  { from: 'kritik', to: 'kritik2' },
+  { from: 'kritik', to: 'kritik3' },
+  // Program Inti children
+  { from: 'center', to: 'program_inti' },
+  { from: 'program_inti', to: 'prog_presentasi' },
+  { from: 'program_inti', to: 'prog_diskusi' },
+  { from: 'program_inti', to: 'prog_kepenulisan' },
+  { from: 'program_inti', to: 'prog_kompetisi' },
+  { from: 'program_inti', to: 'prog_publikasi' },
+  // Dosen Pembina
+  { from: 'org', to: 'dosen' },
+  // Culture new children
+  { from: 'culture', to: 'kritik_ide' },
+  { from: 'culture', to: 'konsistensi' },
+  // Regen new child
+  { from: 'regen', to: 'dok_knowledge' },
+];
+
+const svg = document.getElementById('mindmap');
+const NS = 'http://www.w3.org/2000/svg';
+
+function nodeById(id) { return NODES.find(n => n.id === id); }
+
+function hexToRgb(hex) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `${r},${g},${b}`;
+}
+
+// Draw edges first
+EDGES.forEach(e => {
+  const a = nodeById(e.from), b = nodeById(e.to);
+  if (!a || !b) return;
+  const line = document.createElementNS(NS, 'path');
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const mx = a.x + dx * .5, my = a.y;
+  const d = `M ${a.x} ${a.y} C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}`;
+  line.setAttribute('d', d);
+  line.setAttribute('stroke', b.color);
+  line.setAttribute('stroke-width', e.from === 'center' ? '2.5' : '1.5');
+  line.setAttribute('stroke-opacity', e.from === 'center' ? '0.55' : '0.35');
+  line.setAttribute('fill', 'none');
+  line.setAttribute('stroke-dasharray', e.from === 'center' ? '0' : '4 3');
+  svg.appendChild(line);
+});
+
+// Draw nodes
+NODES.forEach(node => {
+  const g = document.createElementNS(NS, 'g');
+  g.classList.add('node-group');
+  g.setAttribute('data-id', node.id);
+
+  // Glow filter if needed
+  if (node.glow) {
+    const filterId = 'glow_' + node.id;
+    const defs = document.createElementNS(NS, 'defs');
+    const filter = document.createElementNS(NS, 'filter');
+    filter.setAttribute('id', filterId);
+    const feGaussianBlur = document.createElementNS(NS, 'feGaussianBlur');
+    feGaussianBlur.setAttribute('stdDeviation', '6');
+    feGaussianBlur.setAttribute('result', 'blur');
+    const feMerge = document.createElementNS(NS, 'feMerge');
+    const feMergeNode1 = document.createElementNS(NS, 'feMergeNode');
+    feMergeNode1.setAttribute('in', 'blur');
+    const feMergeNode2 = document.createElementNS(NS, 'feMergeNode');
+    feMergeNode2.setAttribute('in', 'SourceGraphic');
+    feMerge.appendChild(feMergeNode1);
+    feMerge.appendChild(feMergeNode2);
+    filter.appendChild(feGaussianBlur);
+    filter.appendChild(feMerge);
+    defs.appendChild(filter);
+    svg.insertBefore(defs, svg.firstChild);
+
+    // glow bg rect
+    const glowRect = document.createElementNS(NS, 'rect');
+    glowRect.setAttribute('x', node.x - node.w/2 - 8);
+    glowRect.setAttribute('y', node.y - node.h/2 - 8);
+    glowRect.setAttribute('width', node.w + 16);
+    glowRect.setAttribute('height', node.h + 16);
+    glowRect.setAttribute('rx', '16');
+    glowRect.setAttribute('fill', node.color);
+    glowRect.setAttribute('opacity', '0.2');
+    glowRect.setAttribute('filter', `url(#${filterId})`);
+    g.appendChild(glowRect);
+  }
+
+  // Background rect
+  const rect = document.createElementNS(NS, 'rect');
+  rect.classList.add('node-rect');
+  rect.setAttribute('x', node.x - node.w/2);
+  rect.setAttribute('y', node.y - node.h/2);
+  rect.setAttribute('width', node.w);
+  rect.setAttribute('height', node.h);
+  rect.setAttribute('rx', node.id === 'center' ? '14' : '10');
+  rect.setAttribute('fill', node.color);
+  rect.setAttribute('fill-opacity', node.id === 'center' ? '1' : '0.85');
+  g.appendChild(rect);
+
+  // Border
+  const border = document.createElementNS(NS, 'rect');
+  border.setAttribute('x', node.x - node.w/2);
+  border.setAttribute('y', node.y - node.h/2);
+  border.setAttribute('width', node.w);
+  border.setAttribute('height', node.h);
+  border.setAttribute('rx', node.id === 'center' ? '14' : '10');
+  border.setAttribute('fill', 'none');
+  border.setAttribute('stroke', `rgba(${hexToRgb(node.color)},0.6)`);
+  border.setAttribute('stroke-width', '1.5');
+  g.appendChild(border);
+
+  // Label
+  const fs = node.fontSize || (node.id === 'center' ? 13 : 11);
+  if (node.label2) {
+    const t1 = document.createElementNS(NS, 'text');
+    t1.classList.add('node-label');
+    t1.setAttribute('x', node.x);
+    t1.setAttribute('y', node.y - 8);
+    t1.setAttribute('font-size', fs);
+    t1.textContent = node.label;
+    g.appendChild(t1);
+    const t2 = document.createElementNS(NS, 'text');
+    t2.classList.add('node-sub');
+    t2.setAttribute('x', node.x);
+    t2.setAttribute('y', node.y + 9);
+    t2.setAttribute('font-size', fs - 1);
+    t2.textContent = node.label2;
+    g.appendChild(t2);
+  } else {
+    const t1 = document.createElementNS(NS, 'text');
+    t1.classList.add('node-label');
+    t1.setAttribute('x', node.x);
+    t1.setAttribute('y', node.y);
+    t1.setAttribute('font-size', fs);
+    t1.textContent = node.label;
+    g.appendChild(t1);
+  }
+
+  g.addEventListener('click', () => openPanel(node));
+  svg.appendChild(g);
+});
+
+// Panel
+const panel = document.getElementById('detail-panel');
+const overlay = document.getElementById('overlay');
+const content = document.getElementById('panel-content');
+const closeBtn = document.getElementById('panel-close');
+
+function openPanel(node) {
+  const d = node.detail;
+  if (!d) return;
+  let html = `
+    <div class="panel-tag" style="background:${d.tagColor}22;color:${d.tagColor}">${d.tag}</div>
+    <div class="panel-title">${d.title}</div>
+  `;
+  if (d.sections) {
+    d.sections.forEach(s => {
+      html += `<div class="panel-section"><h3>${s.heading}</h3>`;
+      if (s.items) {
+        html += '<ul>' + s.items.map(i => `<li>${i}</li>`).join('') + '</ul>';
+      } else if (s.text) {
+        html += `<p>${s.text}</p>`;
+      }
+      html += '</div>';
+    });
+  }
+  if (d.warn) html += `<div class="warn-box">${d.warn}</div>`;
+  if (d.info) html += `<div class="info-box">ℹ ${d.info}</div>`;
+  content.innerHTML = html;
+  panel.classList.add('open');
+  overlay.classList.add('show');
+}
+
+function closePanel() {
+  panel.classList.remove('open');
+  overlay.classList.remove('show');
+}
+
+closeBtn.addEventListener('click', closePanel);
+overlay.addEventListener('click', closePanel);
+</script>
+</body>
+</html>
